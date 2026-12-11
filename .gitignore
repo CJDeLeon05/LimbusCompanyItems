@@ -1,0 +1,10 @@
+Plugin/bin/
+Plugin/obj/
+*.user
+.vs/
+package/LimbusCompanyItems/plugins/*.dll
+dist/
+docs/preview/*.blend1
+tools/__pycache__/
+source/
+docs/emblem_source.png
