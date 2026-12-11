@@ -10,7 +10,7 @@ namespace LimbusCompanyItems
     /// item built on REPO's whip, because one of its forms is that whip exactly; the other forms are rigid and swing
     /// like REPO's sword (its hold and hit settings are copied over), each scaled by its own damage, weight and knockback.
     /// Every time someone takes hold of it (picked up, or pulled out of an inventory slot) the host picks a form at random
-    /// and the fluid grows out of the handle into it; let go and it sinks back to a bead in the mouth. The rapier and the
+    /// and the fluid grows out of the handle into it; let go and it sinks back to a bead in the mouth. The stiletto, rapier and
     /// lance lunge forward on [E]. The black spike at the bottom only shows while a form is out.
     /// </summary>
     [DefaultExecutionOrder(200)]        // after ItemMelee and the whip, so the form's settings win
