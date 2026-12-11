@@ -106,13 +106,11 @@ ty0, ty1 = by1 + 18 * S, y0 + ICON
 panel(card, (bx0, ty0, bx1, ty1), (78, 58, 42), (22, 16, 12), 8 * S)
 cd.text((bx0 + 22 * S, (ty0 + ty1) // 2), tag, font=font(24), fill=(236, 222, 196), anchor="lm")
 
-# description panel with chevrons
+# description panel
 dx0, dy0, dx1, dy1 = PAD, top, Wd - PAD, H - PAD
 panel(card, (dx0, dy0, dx1, dy1), (52, 38, 29), (22, 16, 12), 12 * S)
 mx = (dx0 + dx1) // 2
-cd.polygon([(mx - 9 * S, dy0 + 20 * S), (mx + 9 * S, dy0 + 20 * S), (mx, dy0 + 8 * S)], fill=(236, 222, 196))
-cd.polygon([(mx - 9 * S, dy1 - 20 * S), (mx + 9 * S, dy1 - 20 * S), (mx, dy1 - 8 * S)], fill=(236, 222, 196))
-y = dy0 + 30 * S
+y = dy0 + 28 * S
 for ln in lines:
     cd.text((dx0 + 34 * S, y), ln, font=fd, fill=(238, 226, 206)); y += lh
 card.resize((Wd // S, H // S), Image.LANCZOS).save(out)
