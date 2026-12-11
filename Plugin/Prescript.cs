@@ -22,7 +22,7 @@ namespace LimbusCompanyItems
         internal const string LootName = "Valuable Great Magicked Beeper";
         internal const string DisplayName = "Great Magicked Beeper";
         const string Mesh = "prescriptbeeper";
-        const float Near = 10f, Limit = 300f, Win = 1.4f, Lose = 0.95f, ModelScale = 1.6f;
+        const float Near = 10f, Limit = 300f, Win = 1.4f, Lose = 0.95f, ModelScale = 2.08f;   // 1.6 + 30% (CJ)
 
         enum K
         {
