@@ -1,4 +1,4 @@
 - **0.1.0**
     - First release.
     - In the shop: Tanglecleaver, Book of Vengeance, Caduceus, Lævateinn.
-    - In levels: Pink Shoes, Vestiges, Chance & Choice, Great Magicked Beeper, Golden Urn, Ancient Effigy, Have You Become Strong?
+    - In levels: Haunted Shoes, Vestiges, Chance & Choice, Great Magicked Beeper, Golden Urn, Ancient Effigy, Have You Become Strong?

@@ -19,7 +19,7 @@ namespace LimbusCompanyItems
     internal class PinkShoes : MonoBehaviour
     {
         internal const string LootName = "Valuable Pink Shoes";
-        internal const string DisplayName = "Pink Shoes";
+        internal const string DisplayName = "Haunted Shoes";
         const string Mesh = "pinkshoe";
         const float Size = 1.3f;                   // how much bigger than the model (a 23 cm shoe) they are, on the floor and on the feet
         const float HeelToLeg = 0.055f * Size;     // from where the leg goes in, near the heel, to the shoe's middle (its model's origin)

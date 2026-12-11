@@ -14,19 +14,19 @@ Values and timings can be changed in the config. Everything works in multiplayer
 ## Loot
 
 <table>
-<tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/pinkshoes.png" alt="Pink Shoes" width="100%"></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/goldenurn.png" alt="Golden Urn" width="100%"></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/ancienteffigy.png" alt="Ancient Effigy" width="100%"></td></tr>
+<tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/pinkshoes.png" alt="Haunted Shoes" width="100%"></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/goldenurn.png" alt="Golden Urn" width="100%"></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/ancienteffigy.png" alt="Ancient Effigy" width="100%"></td></tr>
 <tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/vestiges.png" alt="Vestiges" width="100%"></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/chancechoice.png" alt="Chance &amp; Choice" width="100%"></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/prescriptbeeper.png" alt="Great Magicked Beeper" width="100%"></td></tr>
 <tr><td colspan="3" align="center"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/haveyoubecomestrong.png" alt="Have You Become Strong?" width="33%"></td></tr>
 </table>
 
-<details><summary>Pink Shoes log</summary><i>Clippity-cloppity. Clippity-cloppity. The footsteps stopped right behind the researcher, who has asked not to be named.</i></details>
+<details><summary>Haunted Shoes log</summary><i>Clippity-cloppity. Clippity-cloppity. The footsteps stopped right behind the researcher, who has asked not to be named.</i></details>
 
 ## Config
 
 | Section | Setting | Default | What it does |
 |---|---|---|---|
-| Pink Shoes | SpawnsInLevels / ValueMin / ValueMax | true / 1500 / 3000 | Whether levels place them, and what they're worth. |
-| Pink Shoes | InLoveScreen | true | The pink, heart-beating screen edges while you're in love. Only the wearer sees it. |
+| Haunted Shoes | SpawnsInLevels / ValueMin / ValueMax | true / 1500 / 3000 | Whether levels place them, and what they're worth. |
+| Haunted Shoes | InLoveScreen | true | The pink, heart-beating screen edges while you're in love. Only the wearer sees it. |
 | Tanglecleaver | InShop / Price | true / 1.75 | Sell it in the shop, and its price compared with the normal sword's. |
 | Tanglecleaver | IgniteDamage / IgniteCooldown | 100 / 1 | Damage of the slash when the chambers fire, and seconds before they can fire again. |
 | Book of Vengeance | InShop / Price | true / 2.5 | Sell it in the shop, and its price compared with the strength upgrade's. |

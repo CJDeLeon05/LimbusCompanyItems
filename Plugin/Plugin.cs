@@ -69,7 +69,7 @@ namespace LimbusCompanyItems
         private void Awake()
         {
             Log = Logger;
-            const string p = "Pink Shoes";
+            const string p = "Haunted Shoes";
             PinkSpawns = Config.Bind(p, "SpawnsInLevels", true, "Levels can place them like any other valuable. Takes effect after a restart.");
             PinkValueMin = Config.Bind(p, "ValueMin", 1500, "Lowest value. Takes effect after a restart.");
             PinkValueMax = Config.Bind(p, "ValueMax", 3000, "Highest value. Takes effect after a restart.");

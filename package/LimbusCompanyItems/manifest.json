@@ -2,7 +2,7 @@
     "name": "LimbusCompanyItems",
     "version_number": "0.1.0",
     "website_url": "",
-    "description": "Limbus Company items: Tanglecleaver, Caduceus, Laevateinn and the Book of Vengeance in the shop; Pink Shoes, Vestiges and more to find in levels.",
+    "description": "Limbus Company items: Tanglecleaver, Caduceus, Laevateinn and the Book of Vengeance in the shop; Haunted Shoes, Vestiges and more to find in levels.",
     "dependencies": [
         "BepInEx-BepInExPack-5.4.2305",
         "Zehs-REPOLib-4.5.1"
