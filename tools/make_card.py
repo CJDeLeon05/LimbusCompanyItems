@@ -48,7 +48,10 @@ def wrap(text, f, width, d):
 # layout
 ICON = 210 * S
 top = PAD + ICON + PAD
-fd = font(19, False); probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+fd = font(19, False)
+if any("\u2e80" <= ch <= "\u9fff" for ch in desc):   # Chinese characters: Bahnschrift has none, JhengHei has both
+    fd = ImageFont.truetype(F + "msjh.ttc", 19 * S)
+probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
 lines = wrap(desc, fd, Wd - 2 * PAD - 70 * S, probe)
 lh = 27 * S
 descH = len(lines) * lh + 56 * S
