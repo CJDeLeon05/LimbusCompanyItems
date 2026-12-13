@@ -187,7 +187,7 @@ namespace LimbusCompanyItems
             const string lv = "Laevateinn";
             const string er = "Erli";
             ErliEnabled = Config.Bind(er, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
-            ErliPrice = Config.Bind(er, "Price", 1.1f, new ConfigDescription("Its price, against REPO's baseball bat's. Takes effect after a restart.", PriceRange));
+            ErliPrice = Config.Bind(er, "Price", 1.15f, new ConfigDescription("Its price, against REPO's baseball bat's. Takes effect after a restart.", PriceRange));
             LaevEnabled = Config.Bind(lv, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
             LaevPrice = Config.Bind(lv, "Price", 2f, new ConfigDescription("Its price, against REPO's sword's. Takes effect after a restart.", PriceRange));
             float[] ld = { 1f, 1.5f, 2f, 3f };

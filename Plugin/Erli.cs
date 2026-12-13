@@ -10,7 +10,7 @@ namespace LimbusCompanyItems
     /// <summary>
     /// Érlì (而立): a long wooden staff wound with red paper strips (CJ's sprite). A shop item built on REPO's baseball
     /// bat, so it swings and hits like it. Hold it and press [E] to spend 10 stamina on a Mang, a ring of light round the
-    /// staff near its tip: each Mang adds 20 damage to the next hit, up to 5 of them (+100). They stay until a hit lands
+    /// staff near its tip: each Mang adds 40 damage to the next hit, up to 5 of them (+200). They stay until a hit lands
     /// on a monster or a player, and that hit uses them all up.
     /// The holder's own game spends the stamina (it owns it) and asks the host; the host keeps the count and tells
     /// everyone, so every game shows the same rings and the host (who deals the hits) uses the same damage.
@@ -20,7 +20,7 @@ namespace LimbusCompanyItems
         internal const string PrefabName = "Item Erli";
         internal const string DisplayName = "Érlì";
         const string Mesh = "erli";
-        internal const int MangMax = 5, MangDamage = 20;
+        internal const int MangMax = 5, MangDamage = 40;
         internal const float MangStamina = 10f;
         const float MangKnockback = 0.2f;           // each Mang adds 20% to the hit's knockback
 

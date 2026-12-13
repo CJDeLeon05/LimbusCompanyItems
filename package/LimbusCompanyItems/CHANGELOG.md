@@ -1,5 +1,5 @@
 - **0.2.1**
-    - Érlì costs less: 1.1× the baseball bat (was 1.75×). If you already have a config, change [Erli] Price yourself.
+    - Érlì is stronger and cheaper: each Mang adds 40 damage (was 20), and it costs 1.15× the baseball bat (was 1.75×). If you already have a config, change [Erli] Price yourself.
     - Érlì's Mangs are now used up by a hit on another player or on an object too, not only on monsters.
     - Érlì only takes stamina for a Mang once it actually lights, and not while you're tumbling.
     - Haunted Shoes keep your old [Pink Shoes] settings from 0.1.0.
