@@ -188,6 +188,7 @@ namespace LimbusCompanyItems
             Try("Caduceus", Caduceus.BuildAndRegister);
             Try("Laevateinn", Laevateinn.BuildAndRegister);
             Try("Erli", Erli.BuildAndRegister);
+            Patch(harmony, typeof(Erli.Hooks), "Erli");
             Try("Have You Become Strong?", SurgeryStall.BuildAndRegister);
             Patch(harmony, typeof(SurgeryStall.Patches), "Have You Become Strong?");
         }

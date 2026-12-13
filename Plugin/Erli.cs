@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using HarmonyLib;
 using Photon.Pun;
 using TMPro;
 using UnityEngine;
@@ -109,6 +111,7 @@ namespace LimbusCompanyItems
         bool spend;                 // host: a hit landed this frame; put the rings out once it's done
         float pressedAt = -9f;
         Transform[] rings;
+        float killedAt = -9f;
         Light glow;
         static Material ringMat;
         static Mesh ringMesh;
@@ -138,11 +141,75 @@ namespace LimbusCompanyItems
             for (int i = 0; i < hurts.Length; i++)
             {
                 baseEnemy[i] = hurts[i].enemyDamage; basePlayer[i] = hurts[i].playerDamage;
-                hurts[i].onImpactEnemy?.AddListener(Landed);
-                hurts[i].onImpactPlayer?.AddListener(Landed);
+                var h = hurts[i];
+                h.onImpactEnemy?.AddListener(() => HitEnemy(h));
+                h.onImpactPlayer?.AddListener(() => HitPlayer(h));
             }
             MakeRings();
+            SwapSwingSound();
         }
+
+        // ---- sounds: Jia Qiu's, from the Canto 8 story scene where he lights five Mangs on the staff ----------------
+
+        static readonly HashSet<Sound> swingSounds = new HashSet<Sound>();
+
+        /// <summary>The bat's whoosh on each swing becomes the staff's swing. The hit thuds and the wind loop stay the bat's.</summary>
+        void SwapSwingSound()
+        {
+            var melee = GetComponent<ItemMelee>();
+            if (!melee || melee.soundSwing == null) return;
+            var s = (Sound)typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(melee.soundSwing, null);
+            s.Sounds = new[] { Assets.LoadSound("erli_swing") };
+            s.Source = null;
+            s.Volume = 0.6f; s.VolumeRandom = 0.05f; s.Pitch = 1f; s.PitchRandom = 0.04f;
+            melee.soundSwing = s;
+            swingSounds.Add(s);
+        }
+
+        [HarmonyPatch]
+        internal static class Hooks
+        {
+            /// <summary>The bat plays a quick second swing an octave up; the staff's swing keeps its own pitch.</summary>
+            [HarmonyPatch(typeof(Sound), nameof(Sound.Play), new[] { typeof(Transform), typeof(float), typeof(float), typeof(float), typeof(float) })]
+            [HarmonyPrefix]
+            static void SwingPitch(Sound __instance) { if (swingSounds.Contains(__instance)) __instance.Pitch = 1f; }
+
+            /// <summary>Host: remember which monster just died, so the hit that did it can tell.</summary>
+            [HarmonyPatch(typeof(EnemyHealth), "Death")]
+            [HarmonyPostfix]
+            static void Died(EnemyHealth __instance) { lastDied = __instance; lastDiedFrame = Time.frameCount; }
+        }
+
+        static EnemyHealth lastDied;
+        static int lastDiedFrame = -1;
+
+        /// <summary>Host: a hurt box hit a monster (its damage is already dealt).</summary>
+        void HitEnemy(HurtCollider h)
+        {
+            Landed();
+            var e = h ? h.onImpactEnemyEnemy : null;
+            if (e && e.HasHealth && e.Health == lastDied && lastDiedFrame == Time.frameCount) Killed();
+        }
+
+        /// <summary>The hit player's own game: a hurt box hit them.</summary>
+        void HitPlayer(HurtCollider h)
+        {
+            Landed();
+            var p = h ? h.onImpactPlayerAvatar : null;
+            if (p && p.playerHealth && p.playerHealth.health <= 0) Killed();
+        }
+
+        void Killed()
+        {
+            if (Time.time < killedAt + 0.5f) return;
+            killedAt = Time.time;
+            if (SemiFunc.IsMultiplayer() && view) view.RPC(nameof(KillRPC), RpcTarget.All);
+            else KillRPC();
+        }
+
+        /// <summary>Everyone: a blow from the staff killed something.</summary>
+        [PunRPC]
+        public void KillRPC() => Assets.Play(Assets.LoadSound("erli_kill"), transform, 1f, 25f);
 
         void Update()
         {
@@ -191,6 +258,7 @@ namespace LimbusCompanyItems
             if (info.Sender != null && !SemiFunc.MasterOnlyRPC(info)) return;
             n = Mathf.Clamp(n, 0, MangMax);
             if (n < mangs) StartCoroutine(Burst(mangs));
+            if (n > mangs) Assets.Play(Assets.LoadSound(n >= MangMax ? "erli_mang5" : "erli_mang"), transform, 1f, 20f);
             mangs = n;
             for (int i = 0; i < hurts.Length; i++)
             {
