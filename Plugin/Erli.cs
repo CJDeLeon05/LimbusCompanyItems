@@ -24,10 +24,10 @@ namespace LimbusCompanyItems
         internal const float MangStamina = 10f;
         const float MangKnockback = 0.2f;           // each Mang adds 20% to the hit's knockback
 
-        // The model runs along its own z from the butt (z = 0) to the tip (z = 1.66); turned so it runs up the bat's y.
+        // The model runs along its own z from the butt (z = 0) to the tip (z = 1.61); turned so it runs up the bat's y.
         static readonly Quaternion Turn = Quaternion.FromToRotation(Vector3.forward, Vector3.up);
         const float GripInMesh = 0.2f;              // held 20 cm up from the butt, like a bat by its handle
-        const float TipInMesh = 1.62f;
+        const float TipInMesh = 1.58f;
         const float Scale = 1.4f;                   // the model, made 40% bigger in game
         static Vector3 meshOffset;
         static Vector3 ToItem(float z) => Turn * new Vector3(0f, 0f, z * Scale) + meshOffset;
