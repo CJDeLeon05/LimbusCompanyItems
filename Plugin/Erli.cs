@@ -27,8 +27,9 @@ namespace LimbusCompanyItems
         static readonly Quaternion Turn = Quaternion.FromToRotation(Vector3.forward, Vector3.up);
         const float GripInMesh = 0.2f;              // held 20 cm up from the butt, like a bat by its handle
         const float TipInMesh = 1.62f;
+        const float Scale = 1.4f;                   // the model, made 40% bigger in game
         static Vector3 meshOffset;
-        static Vector3 ToItem(float z) => Turn * new Vector3(0f, 0f, z) + meshOffset;
+        static Vector3 ToItem(float z) => Turn * new Vector3(0f, 0f, z * Scale) + meshOffset;
 
         internal static void BuildAndRegister()
         {
@@ -51,26 +52,26 @@ namespace LimbusCompanyItems
 
             var grip = go.transform.Find("Force Grab Point");
             Vector3 at = grip ? grip.localPosition : new Vector3(0f, -0.558f, 0f);
-            meshOffset = at - Turn * new Vector3(0f, 0f, GripInMesh);
+            meshOffset = at - Turn * new Vector3(0f, 0f, GripInMesh * Scale);
             foreach (var (t, m) in new[] { (healthy, mat), (broken, dim) })
             {
                 if (!t) continue;
-                t.localPosition = meshOffset; t.localRotation = Turn; t.localScale = Vector3.one;
+                t.localPosition = meshOffset; t.localRotation = Turn; t.localScale = Vector3.one * Scale;
                 t.GetComponent<MeshFilter>().sharedMesh = mesh;
                 t.GetComponent<MeshRenderer>().sharedMaterial = m;
             }
-            float butt = ToItem(0f).y, top = ToItem(mesh.bounds.max.z).y, split = at.y + 0.15f;
+            float butt = ToItem(0f).y, top = ToItem(mesh.bounds.max.z).y, split = at.y + 0.15f * Scale;
             // its body: a capsule over the long part above the hands, boxes for the handle and the butt
             void Place(string name, float y0, float y1, float thick)
             {
                 var t = go.transform.Find(name);
                 if (t) { t.localPosition = new Vector3(0f, (y0 + y1) / 2f, 0f); t.localRotation = Quaternion.identity; t.localScale = new Vector3(thick, (y1 - y0) / (name.Contains("Capsule") ? 2f : 1f), thick); }
             }
-            Place("Semi Capsule Collider", split, top, 0.09f);
-            Place("Semi Box Collider (2)", at.y - 0.1f, split, 0.07f);
-            Place("Semi Box Collider (3)", butt, at.y - 0.1f, 0.08f);
+            Place("Semi Capsule Collider", split, top, 0.09f * Scale);
+            Place("Semi Box Collider (2)", at.y - 0.1f * Scale, split, 0.07f * Scale);
+            Place("Semi Box Collider (3)", butt, at.y - 0.1f * Scale, 0.08f * Scale);
             var cube = go.transform.Find("ItemEquipCube");
-            if (cube) { cube.localPosition = new Vector3(0f, (butt + top) / 2f, 0f); cube.localScale = new Vector3(0.09f, top - butt, 0.09f); }
+            if (cube) { cube.localPosition = new Vector3(0f, (butt + top) / 2f, 0f); cube.localScale = new Vector3(0.09f * Scale, top - butt, 0.09f * Scale); }
             float stretch = (top - at.y) / 1.04f;          // the bat reaches about 1.04 above where it's held
             var hurtRot = go.transform.Find("Hurt Collider Rotation");
             var hurt = hurtRot ? hurtRot.Find("Hurt Collider") : null;
@@ -82,7 +83,7 @@ namespace LimbusCompanyItems
                 var p = go.transform.Find(n);
                 if (p) p.localPosition = new Vector3(p.localPosition.x, p.localPosition.y * stretch, p.localPosition.z);
             }
-            Loot.FrameIcon(go, new Bounds(new Vector3(0f, (butt + top) / 2f, 0f), new Vector3(0.09f, top - butt, 0.09f)));
+            Loot.FrameIcon(go, new Bounds(new Vector3(0f, (butt + top) / 2f, 0f), new Vector3(0.09f * Scale, top - butt, 0.09f * Scale)));
 
             var item = Object.Instantiate(baseItem);
             item.name = PrefabName;
@@ -288,6 +289,7 @@ namespace LimbusCompanyItems
                 var r = new GameObject("Mang " + (i + 1)) { layer = gameObject.layer };
                 r.transform.SetParent(transform, false);
                 r.transform.localPosition = ToItem(TipInMesh - 0.1f - 0.14f * i);
+                r.transform.localScale = Vector3.one * Scale;
                 r.AddComponent<MeshFilter>().sharedMesh = ringMesh;
                 var mr = r.AddComponent<MeshRenderer>(); mr.sharedMaterial = ringMat;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -312,7 +314,7 @@ namespace LimbusCompanyItems
             }
             for (float t = 0f; t < 0.25f; t += Time.deltaTime)
             {
-                foreach (var c in copies) if (c) c.transform.localScale = Vector3.one * (1f + t * 8f);
+                foreach (var c in copies) if (c) c.transform.localScale = Vector3.one * Scale * (1f + t * 8f);
                 yield return null;
             }
             foreach (var c in copies) if (c) Destroy(c);
