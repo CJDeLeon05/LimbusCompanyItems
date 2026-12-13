@@ -283,7 +283,7 @@ namespace LimbusCompanyItems
 
         void MakeRings()
         {
-            if (!ringMesh) ringMesh = Torus(0.075f, 0.007f, 40, 8);
+            if (!ringMesh) ringMesh = Torus(0.1125f, 0.007f, 40, 8);   // 50% wider than first made
             if (!ringMat)
             {
                 var shader = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default");
