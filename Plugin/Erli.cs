@@ -295,7 +295,7 @@ namespace LimbusCompanyItems
             {
                 var r = new GameObject("Mang " + (i + 1)) { layer = gameObject.layer };
                 r.transform.SetParent(transform, false);
-                r.transform.localPosition = ToItem(TipInMesh - 0.1f - 0.14f * i);
+                r.transform.localPosition = ToItem(TipInMesh - 0.1f - 0.14f * (MangMax - 1 - i));   // the first lights lowest, the rest climb to the tip
                 r.transform.localScale = Vector3.one * Scale;
                 r.AddComponent<MeshFilter>().sharedMesh = ringMesh;
                 var mr = r.AddComponent<MeshRenderer>(); mr.sharedMaterial = ringMat;
