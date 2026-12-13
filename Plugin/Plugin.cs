@@ -59,6 +59,10 @@ namespace LimbusCompanyItems
         internal static Fixed<float> CaduceusThrustPush, CaduceusThrustCooldown, CaduceusRapierThrust, CaduceusLanceThrust;
         internal static Fixed<float>[] CaduceusDamage, CaduceusWeight, CaduceusKnockback;
 
+        // ---- Erli ---------------------------------------------------------------------------------------------
+        internal static ConfigEntry<bool> ErliEnabled;
+        internal static ConfigEntry<float> ErliPrice;
+
         // ---- Laevateinn -------------------------------------------------------------------------------------
         internal static ConfigEntry<bool> LaevEnabled;
         internal static ConfigEntry<float> LaevPrice;
@@ -151,6 +155,9 @@ namespace LimbusCompanyItems
             }
 
             const string lv = "Laevateinn";
+            const string er = "Erli";
+            ErliEnabled = Config.Bind(er, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
+            ErliPrice = Config.Bind(er, "Price", 1.75f, "Its price, against REPO's baseball bat's. Takes effect after a restart.");
             LaevEnabled = Config.Bind(lv, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
             LaevPrice = Config.Bind(lv, "Price", 2f, "Its price, against REPO's sword's. Takes effect after a restart.");
             float[] ld = { 1f, 1.5f, 2f, 3f };
@@ -180,6 +187,7 @@ namespace LimbusCompanyItems
             Try("Great Magicked Beeper", Prescript.BuildAndRegister);
             Try("Caduceus", Caduceus.BuildAndRegister);
             Try("Laevateinn", Laevateinn.BuildAndRegister);
+            Try("Erli", Erli.BuildAndRegister);
             Try("Have You Become Strong?", SurgeryStall.BuildAndRegister);
             Patch(harmony, typeof(SurgeryStall.Patches), "Have You Become Strong?");
         }

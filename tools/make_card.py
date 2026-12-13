@@ -94,7 +94,7 @@ red = Image.blend(red, grunge(red.width, red.height, (200, 20, 14), 30, 30), 0.2
 card.paste(red, (bx0, by0), chamfer_mask(red.width, red.height, 8 * S))
 nf = 40
 while True:
-    f = font(nf); 
+    f = font(nf) if not any("\u2e80" <= ch <= "\u9fff" for ch in name) else ImageFont.truetype(F + "msjhbd.ttc", nf * S)
     if cd.textlength(name, font=f) <= (bx1 - bx0) - 36 * S or nf <= 20: break
     nf -= 1
 cy = (by0 + by1) // 2

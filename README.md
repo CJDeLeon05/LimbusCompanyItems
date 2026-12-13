@@ -1,6 +1,6 @@
 # Limbus Company Items
 
-Items from Limbus Company for R.E.P.O.: three weapons and a book to buy in the shop, and seven things to find in levels as loot. More are on the way.
+Items from Limbus Company for R.E.P.O.: four weapons and a book to buy in the shop, and seven things to find in levels as loot. More are on the way.
 
 Values and timings can be changed in the config. Everything works in multiplayer, and everyone plays by the host's settings.
 
@@ -8,7 +8,7 @@ Values and timings can be changed in the config. Everything works in multiplayer
 
 <table>
 <tr><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/tanglecleaver.png" alt="Tanglecleaver" width="100%"></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/bookofvengeance.png" alt="Book of Vengeance" width="100%"></td><td width="33%" valign="top"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/caduceus.png" alt="Oracle Device [Caduceus]" width="100%"></td></tr>
-<tr><td colspan="3" align="center"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/laevateinn.png" alt="Lævateinn" width="33%"></td></tr>
+<tr><td colspan="3" align="center"><img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/laevateinn.png" alt="Lævateinn" width="33%"> <img src="https://raw.githubusercontent.com/CJDeLeon05/LimbusCompanyItems/master/docs/images/cards/erli.png" alt="Érlì (而立)" width="33%"></td></tr>
 </table>
 
 ## Loot
@@ -42,6 +42,7 @@ Values and timings can be changed in the config. Everything works in multiplayer
 | Have You Become Strong | HealthPerSurgery | 10 | Max health each surgery takes for +1 strength. Max health never goes below 10. |
 | Caduceus | InShop / Price | true / 1.3 | Sell it in the shop, and its price compared with the whip's. |
 | Laevateinn | InShop / Price | true / 2 | Sell it in the shop, and its price compared with the normal sword's. |
+| Erli | InShop / Price | true / 1.75 | Sell it in the shop, and its price compared with the baseball bat's. |
 
 ## Credits
 
