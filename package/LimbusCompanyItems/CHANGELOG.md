@@ -1,4 +1,7 @@
+- **0.2.0**
+    - New in the shop: Érlì (而立), Jia Qiu's staff. Swings like the baseball bat; [E] spends stamina on a Mang for extra damage and knockback on the next hit. Uses Jia Qiu's sounds from Canto 8.
+    - Smaller download: models are stored compressed and the biggest textures as JPG (about half the size, same look).
 - **0.1.0**
     - First release.
-    - In the shop: Tanglecleaver, Book of Vengeance, Caduceus, Lævateinn, Érlì.
+    - In the shop: Tanglecleaver, Book of Vengeance, Caduceus, Lævateinn.
     - In levels: Haunted Shoes, Vestiges, Chance & Choice, Great Magicked Beeper, Golden Urn, Ancient Effigy, Have You Become Strong?
