@@ -201,13 +201,14 @@ namespace LimbusCompanyItems
 
         void Killed()
         {
+            if (mangs <= 0) return;                     // only a blow carrying Mangs
             if (Time.time < killedAt + 0.5f) return;
             killedAt = Time.time;
             if (SemiFunc.IsMultiplayer() && view) view.RPC(nameof(KillRPC), RpcTarget.All);
             else KillRPC();
         }
 
-        /// <summary>Everyone: a blow from the staff killed something.</summary>
+        /// <summary>Everyone: a blow from the staff, with Mangs lit, killed something.</summary>
         [PunRPC]
         public void KillRPC() => Assets.Play(Assets.LoadSound("erli_kill"), transform, 1f, 25f);
 
