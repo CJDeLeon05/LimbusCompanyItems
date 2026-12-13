@@ -17,7 +17,7 @@ namespace LimbusCompanyItems
     {
         public const string Guid = "bigbootyteam.limbuscompanyitems";
         public const string Name = "LimbusCompanyItems";
-        public const string Version = "0.1.0";   // keep in sync with manifest.json
+        public const string Version = "0.2.0";   // keep in sync with manifest.json
 
         internal static ManualLogSource Log;
 
