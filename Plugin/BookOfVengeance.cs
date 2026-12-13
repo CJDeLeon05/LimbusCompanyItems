@@ -49,10 +49,12 @@ namespace LimbusCompanyItems
             var mesh = Assets.LoadMesh(Mesh);
             var model = new GameObject(DisplayName + " Model") { layer = go.layer };
             model.transform.SetParent(go.transform, false);
-            model.transform.localPosition = new Vector3(0f, -mesh.bounds.size.y / 2f, 0f);
+            const float Size = 1.3f;                           // the book, 30% bigger than the mesh
+            model.transform.localScale = Vector3.one * Size;
+            model.transform.localPosition = new Vector3(0f, -mesh.bounds.size.y * Size / 2f, 0f);
             model.AddComponent<MeshFilter>().sharedMesh = mesh;
             model.AddComponent<MeshRenderer>().sharedMaterial = Assets.MakeMaterial(baseMat, DisplayName, Assets.LoadTexture(Mesh + "_albedo"), 0.3f);
-            var bounds = mesh.bounds; bounds.center += model.transform.localPosition;
+            var bounds = new Bounds(mesh.bounds.center * Size + model.transform.localPosition, mesh.bounds.size * Size);
             var box = go.transform.Find("Semi Box Collider");
             if (box) { box.localPosition = bounds.center; box.localRotation = Quaternion.identity; box.localScale = bounds.size; }
             Loot.FrameIcon(go, bounds, 40f);
