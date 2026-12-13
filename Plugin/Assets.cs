@@ -32,7 +32,7 @@ namespace LimbusCompanyItems
         internal static Mesh LoadMesh(string name)
         {
             if (meshes.TryGetValue(name, out var cached) && cached) return cached;
-            var b = Bytes(name + ".mesh");
+            var b = Has(name + ".mesh") ? Bytes(name + ".mesh") : Gunzip(Bytes(name + ".mesh.gz"));   // models are kept gzipped
             int nv = System.BitConverter.ToInt32(b, 0), ni = System.BitConverter.ToInt32(b, 4), o = 8;
             var v = new Vector3[nv]; var n = new Vector3[nv]; var uv = new Vector2[nv]; var idx = new int[ni];
             for (int i = 0; i < nv; i++, o += 12) v[i] = new Vector3(F(b, o), F(b, o + 4), F(b, o + 8));
@@ -44,6 +44,12 @@ namespace LimbusCompanyItems
             m.vertices = v; m.normals = n; m.uv = uv; m.triangles = idx;
             m.RecalculateBounds();
             return meshes[name] = m;
+        }
+
+        static byte[] Gunzip(byte[] gz)
+        {
+            using (var z = new System.IO.Compression.GZipStream(new MemoryStream(gz), System.IO.Compression.CompressionMode.Decompress))
+            using (var o = new MemoryStream()) { z.CopyTo(o); return o.ToArray(); }
         }
 
         static float F(byte[] b, int o) => System.BitConverter.ToSingle(b, o);

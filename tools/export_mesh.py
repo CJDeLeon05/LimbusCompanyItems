@@ -97,7 +97,8 @@ for ps, ns, k, uvs in tris:
         ids.append(seen[key])
     index += [ids[0], ids[2], ids[1]]          # y/z swap mirrors: reverse the winding
 
-with open(os.path.join(OUT, NAME + ".mesh"), "wb") as f:
+import gzip   # stored gzipped (lossless; Assets.LoadMesh unzips it)
+with gzip.open(os.path.join(OUT, NAME + ".mesh.gz"), "wb", 9) as f:
     f.write(struct.pack("<ii", len(verts), len(index)))
     for v in verts: f.write(struct.pack("<3f", *v[0]))
     for v in verts: f.write(struct.pack("<3f", *v[1]))
