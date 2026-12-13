@@ -17,7 +17,7 @@ namespace LimbusCompanyItems
     {
         public const string Guid = "bigbootyteam.limbuscompanyitems";
         public const string Name = "LimbusCompanyItems";
-        public const string Version = "0.2.0";   // keep in sync with manifest.json
+        public const string Version = "0.2.1";   // keep in sync with manifest.json
 
         internal static ManualLogSource Log;
 
@@ -70,9 +70,37 @@ namespace LimbusCompanyItems
         internal static Fixed<int> LaevPieceDamage;
         internal static Fixed<float>[] LaevDamage;
 
+        static readonly AcceptableValueRange<float> PriceRange = new AcceptableValueRange<float>(0.1f, 20f);
+
+        /// <summary>The key = value lines of a section this config file still has under an old name, if the new name isn't there yet.</summary>
+        System.Collections.Generic.Dictionary<string, string> OldSection(string old, string now)
+        {
+            var found = new System.Collections.Generic.Dictionary<string, string>();
+            try
+            {
+                if (!System.IO.File.Exists(Config.ConfigFilePath)) return found;
+                var lines = System.IO.File.ReadAllLines(Config.ConfigFilePath);
+                if (System.Array.Exists(lines, l => l.Trim() == "[" + now + "]")) return found;
+                bool inOld = false;
+                foreach (var raw in lines)
+                {
+                    var l = raw.Trim();
+                    if (l.StartsWith("[")) { inOld = l == "[" + old + "]"; continue; }
+                    if (!inOld || l.Length == 0 || l.StartsWith("#")) continue;
+                    int eq = l.IndexOf('=');
+                    if (eq > 0) found[l.Substring(0, eq).Trim()] = l.Substring(eq + 1).Trim();
+                }
+                if (found.Count > 0) Log.LogInfo($"Moved {found.Count} setting(s) from [{old}] to [{now}].");
+            }
+            catch (System.Exception e) { Log.LogWarning($"Couldn't read the old [{old}] settings: {e.Message}"); }
+            return found;
+        }
+
         private void Awake()
         {
             Log = Logger;
+            // 0.1.0 called the shoes "Pink Shoes": carry that section's settings over the first time this version loads
+            var oldShoes = OldSection("Pink Shoes", "Haunted Shoes");
             const string p = "Haunted Shoes";
             PinkSpawns = Config.Bind(p, "SpawnsInLevels", true, "Levels can place them like any other valuable. Takes effect after a restart.");
             PinkValueMin = Config.Bind(p, "ValueMin", 1500, "Lowest value. Takes effect after a restart.");
@@ -85,10 +113,12 @@ namespace LimbusCompanyItems
 
             PinkScreen = Config.Bind(p, "InLoveScreen", true, "While charmed, the wearer's own screen gets a pink vignette that beats like a heart, with small hearts drifting up at the edges. Only the wearer sees it.");
             PinkScreenIntensity = new Fixed<float>(1f);
+            foreach (var kv in oldShoes)
+                if (Config.ContainsKey(new ConfigDefinition(p, kv.Key))) Config[new ConfigDefinition(p, kv.Key)].SetSerializedValue(kv.Value);
 
             const string l = "Tanglecleaver";
             LeiHengEnabled = Config.Bind(l, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
-            LeiHengPrice = Config.Bind(l, "Price", 1.75f, "Its price, against REPO's sword's. Takes effect after a restart.");
+            LeiHengPrice = Config.Bind(l, "Price", 1.75f, new ConfigDescription("Its price, against REPO's sword's. Takes effect after a restart.", PriceRange));
             LeiHengDamage = Config.Bind(l, "IgniteDamage", 100, "Damage of the slash the chambers' blast makes. A plain swing does the sword's own damage.");
             LeiHengCooldown = Config.Bind(l, "IgniteCooldown", 1f, "Seconds before the chambers can go off again.");
             LeiHengPush = new Fixed<float>(14f);
@@ -97,7 +127,7 @@ namespace LimbusCompanyItems
 
             const string v = "Book of Vengeance";
             VengeanceEnabled = Config.Bind(v, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
-            VengeancePrice = Config.Bind(v, "Price", 2.5f, "Its price, against REPO's strength upgrade's. Takes effect after a restart.");
+            VengeancePrice = Config.Bind(v, "Price", 2.5f, new ConfigDescription("Its price, against REPO's strength upgrade's. Takes effect after a restart.", PriceRange));
             VengeanceCap = Config.Bind(v, "MaxStrength", 10, "Most strength it can give, in strength upgrades. Each hit that takes health off you while it's in your inventory gives one.");
             VengeanceMonsterOnly = new Fixed<bool>(false);
 
@@ -140,7 +170,7 @@ namespace LimbusCompanyItems
 
             const string rc = "Caduceus";
             CaduceusEnabled = Config.Bind(rc, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
-            CaduceusPrice = Config.Bind(rc, "Price", 1.3f, "Its price, against REPO's whip's. Takes effect after a restart.");
+            CaduceusPrice = Config.Bind(rc, "Price", 1.3f, new ConfigDescription("Its price, against REPO's whip's. Takes effect after a restart.", PriceRange));
             CaduceusThrustPush = new Fixed<float>(9f);
             CaduceusThrustCooldown = new Fixed<float>(1f);
             CaduceusRapierThrust = new Fixed<float>(1.3f);
@@ -157,9 +187,9 @@ namespace LimbusCompanyItems
             const string lv = "Laevateinn";
             const string er = "Erli";
             ErliEnabled = Config.Bind(er, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
-            ErliPrice = Config.Bind(er, "Price", 1.75f, "Its price, against REPO's baseball bat's. Takes effect after a restart.");
+            ErliPrice = Config.Bind(er, "Price", 1.1f, new ConfigDescription("Its price, against REPO's baseball bat's. Takes effect after a restart.", PriceRange));
             LaevEnabled = Config.Bind(lv, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
-            LaevPrice = Config.Bind(lv, "Price", 2f, "Its price, against REPO's sword's. Takes effect after a restart.");
+            LaevPrice = Config.Bind(lv, "Price", 2f, new ConfigDescription("Its price, against REPO's sword's. Takes effect after a restart.", PriceRange));
             float[] ld = { 1f, 1.5f, 2f, 3f };
             LaevDamage = new Fixed<float>[4];
             for (int i = 0; i < 4; i++) LaevDamage[i] = new Fixed<float>(ld[i]);

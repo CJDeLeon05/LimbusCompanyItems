@@ -1,6 +1,6 @@
 {
     "name": "LimbusCompanyItems",
-    "version_number": "0.2.0",
+    "version_number": "0.2.1",
     "website_url": "",
     "description": "Adds Limbus Company E.G.O. weapons and gifts for R.E.P.O.: 5 in the shop, 7 to find in levels.",
     "dependencies": [

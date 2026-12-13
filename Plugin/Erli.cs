@@ -113,6 +113,7 @@ namespace LimbusCompanyItems
         int mangs;                  // everyone: how many rings are lit
         bool spend;                 // host: a hit landed this frame; put the rings out once it's done
         float pressedAt = -9f;
+        int pending;                // holder: Mangs asked for that the host hasn't lit yet
         Transform[] rings;
         float killedAt = -9f;
         Light glow;
@@ -129,7 +130,7 @@ namespace LimbusCompanyItems
             var text = ItemInfoUI.instance ? ItemInfoUI.instance.GetComponentInChildren<TMP_Text>(true) : null;
             if (text && text.font && !text.font.HasCharacters(name, out var missing, true, true))
             {
-                Plugin.Log.LogInfo($"{DisplayName}: the game's font has no \"{string.Concat(System.Array.ConvertAll(missing, c => char.ConvertFromUtf32((int)c)))}\"; showing \"Erli\".");
+                Plugin.Log.LogDebug($"{DisplayName}: the game's font has no \"{string.Concat(System.Array.ConvertAll(missing, c => char.ConvertFromUtf32((int)c)))}\"; showing \"Erli\".");
                 name = "Erli";
             }
             return hint = name + " - Mang <color=#FFFFFF>[" + SemiFunc.InputDisplayReplaceTags("[interact]") + "]</color>";
@@ -149,6 +150,7 @@ namespace LimbusCompanyItems
                 var h = hurts[i];
                 h.onImpactEnemy?.AddListener(() => HitEnemy(h));
                 h.onImpactPlayer?.AddListener(() => HitPlayer(h));
+                h.onImpactPhysObject?.AddListener(Landed);
             }
             MakeRings();
             SwapSwingSound();
@@ -169,7 +171,11 @@ namespace LimbusCompanyItems
             s.Volume = 0.6f; s.VolumeRandom = 0.05f; s.Pitch = 1f; s.PitchRandom = 0.04f;
             melee.soundSwing = s;
             swingSounds.Add(s);
+            mySwing = s;
         }
+
+        Sound mySwing;
+        void OnDestroy() { if (mySwing != null) swingSounds.Remove(mySwing); }
 
         [HarmonyPatch]
         internal static class Hooks
@@ -199,7 +205,8 @@ namespace LimbusCompanyItems
         /// <summary>The hit player's own game: a hurt box hit them.</summary>
         void HitPlayer(HurtCollider h)
         {
-            Landed();
+            if (IsHost) Landed();
+            else if (mangs > 0 && view) view.RPC(nameof(SpendRPC), RpcTarget.MasterClient);
             var p = h ? h.onImpactPlayerAvatar : null;
             if (p && p.playerHealth && p.playerHealth.health <= 0) Killed();
         }
@@ -223,11 +230,14 @@ namespace LimbusCompanyItems
             if (!grab || !grab.grabbedLocal) return;
             if (ItemInfoUI.instance && Tell.ShowingNow == null) ItemInfoUI.instance.ItemInfoText(null, Hint());
             if (!SemiFunc.InputDown(InputKey.Interact) || !SemiFunc.RunIsLevel() && !SemiFunc.RunIsShop() && !SemiFunc.RunIsArena()) return;
-            if (Time.time < pressedAt + 0.2f || mangs >= MangMax) return;
+            if (Time.time > pressedAt + 1f) pending = 0;            // a request the host never answered
+            if (Time.time < pressedAt + 0.2f || mangs + pending >= MangMax) return;
             var pc = PlayerController.instance;
-            if (!pc || pc.EnergyCurrent < MangStamina) return;
+            var me = PlayerAvatar.instance;
+            if (!pc || pc.InputDisableTimer > 0f || me && me.isTumbling) return;
+            if (pc.EnergyCurrent < MangStamina * (pending + 1)) return;
             pressedAt = Time.time;
-            pc.EnergyCurrent -= MangStamina;          // the holder's own game owns their stamina
+            pending++;                                 // the stamina goes when the host lights it (MangsRPC)
             if (SemiFunc.IsMultiplayer() && view) view.RPC(nameof(MangRPC), RpcTarget.MasterClient);
             else MangRPC();
         }
@@ -238,10 +248,14 @@ namespace LimbusCompanyItems
         {
             if (!IsHost || mangs >= MangMax) return;
             if (info.Sender != null && grab && !grab.playerGrabbing.Exists(p => p && p.playerAvatar && p.playerAvatar.photonView.Owner == info.Sender)) return;
-            Send(mangs + 1);
+            Send(mangs + 1, info.Sender != null ? info.Sender.ActorNumber : -1);
         }
 
-        /// <summary>Host: one of its hurt boxes just hit a monster or a player.</summary>
+        /// <summary>Host: a hit on a player landed on that player's own game.</summary>
+        [PunRPC]
+        public void SpendRPC() => Landed();
+
+        /// <summary>Host: one of its hurt boxes just hit a monster, a player or an object.</summary>
         void Landed() { if (IsHost && mangs > 0) spend = true; }
 
         void LateUpdate()
@@ -251,18 +265,26 @@ namespace LimbusCompanyItems
             Send(0);
         }
 
-        void Send(int n)
+        void Send(int n, int lighter = -1)
         {
-            if (SemiFunc.IsMultiplayer() && view) view.RPC(nameof(MangsRPC), RpcTarget.All, n);
-            else MangsRPC(n);
+            if (SemiFunc.IsMultiplayer() && view) view.RPC(nameof(MangsRPC), RpcTarget.All, n, lighter);
+            else MangsRPC(n, lighter);
         }
 
         /// <summary>Everyone: this many Mangs are lit now.</summary>
         [PunRPC]
-        public void MangsRPC(int n, PhotonMessageInfo info = default)
+        public void MangsRPC(int n, int lighter, PhotonMessageInfo info = default)
         {
             if (info.Sender != null && !SemiFunc.MasterOnlyRPC(info)) return;
             n = Mathf.Clamp(n, 0, MangMax);
+            // the one who lit it pays for it (singleplayer: always the local player)
+            bool mine = n > mangs && (lighter < 0 ? !SemiFunc.IsMultiplayer() : PhotonNetwork.LocalPlayer != null && PhotonNetwork.LocalPlayer.ActorNumber == lighter);
+            if (mine)
+            {
+                if (pending > 0) pending--;
+                var pc = PlayerController.instance;
+                if (pc) pc.EnergyCurrent = Mathf.Max(0f, pc.EnergyCurrent - MangStamina);
+            }
             if (n < mangs) StartCoroutine(Burst(mangs));
             if (n > mangs) Assets.Play(Assets.LoadSound(n >= MangMax ? "erli_mang5" : "erli_mang"), transform, 1f, 20f);
             mangs = n;

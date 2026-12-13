@@ -1,3 +1,9 @@
+- **0.2.1**
+    - Érlì costs less: 1.1× the baseball bat (was 1.75×). If you already have a config, change [Erli] Price yourself.
+    - Érlì's Mangs are now used up by a hit on another player or on an object too, not only on monsters.
+    - Érlì only takes stamina for a Mang once it actually lights, and not while you're tumbling.
+    - Haunted Shoes keep your old [Pink Shoes] settings from 0.1.0.
+    - Shop prices in the config are limited to 0.1-20.
 - **0.2.0**
     - New in the shop: Érlì (而立), Jia Qiu's staff. Swings like the baseball bat; [E] spends stamina on a Mang for extra damage and knockback on the next hit. Uses Jia Qiu's sounds from Canto 8.
     - Book of Vengeance is 30% bigger.
