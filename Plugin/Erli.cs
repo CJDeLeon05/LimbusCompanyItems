@@ -147,12 +147,6 @@ namespace LimbusCompanyItems
         void Update()
         {
             Tell.Tick();
-            for (int i = 0; i < rings.Length; i++)
-            {
-                if (!rings[i].gameObject.activeSelf) continue;
-                                rings[i].localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(Time.time * 6f + i));
-            }
-            if (glow) glow.intensity = mangs * (0.5f + 0.08f * Mathf.Sin(Time.time * 6f));
             if (!grab || !grab.grabbedLocal) return;
             if (ItemInfoUI.instance && Tell.ShowingNow == null) ItemInfoUI.instance.ItemInfoText(null, Hint());
             if (!SemiFunc.InputDown(InputKey.Interact) || !SemiFunc.RunIsLevel() && !SemiFunc.RunIsShop() && !SemiFunc.RunIsArena()) return;
@@ -205,6 +199,7 @@ namespace LimbusCompanyItems
                 if (basePlayer[i] > 0) hurts[i].playerDamage = basePlayer[i] + MangDamage * n;
             }
             for (int i = 0; i < rings.Length; i++) rings[i].gameObject.SetActive(i < n);
+            if (glow) glow.intensity = n * 0.5f;                                     // a steady glow, brighter with each Mang
         }
 
         // ---- the rings ----------------------------------------------------------------------------------------------
@@ -223,7 +218,7 @@ namespace LimbusCompanyItems
             {
                 var r = new GameObject("Mang " + (i + 1)) { layer = gameObject.layer };
                 r.transform.SetParent(transform, false);
-                r.transform.localPosition = ToItem(TipInMesh - 0.1f - 0.07f * i);
+                r.transform.localPosition = ToItem(TipInMesh - 0.1f - 0.14f * i);
                 r.AddComponent<MeshFilter>().sharedMesh = ringMesh;
                 var mr = r.AddComponent<MeshRenderer>(); mr.sharedMaterial = ringMat;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -232,7 +227,7 @@ namespace LimbusCompanyItems
             }
             var l = new GameObject("Mang Light") { layer = gameObject.layer };
             l.transform.SetParent(transform, false);
-            l.transform.localPosition = ToItem(TipInMesh - 0.24f);
+            l.transform.localPosition = ToItem(TipInMesh - 0.38f);
             glow = l.AddComponent<Light>();
             glow.type = LightType.Point; glow.color = new Color(1f, 0.85f, 0.5f); glow.range = 2.5f; glow.intensity = 0f; glow.shadows = LightShadows.None;
         }
