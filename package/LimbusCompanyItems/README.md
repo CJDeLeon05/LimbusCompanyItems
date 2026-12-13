@@ -47,5 +47,5 @@ Values and timings can be changed in the config. Everything works in multiplayer
 ## Credits
 
 - Limbus Company and its abnormalities and designs belong to **Project Moon**. This is an unofficial fan mod, free and not for sale.
-- The Tanglecleaver, Lævateinn and Great Magicked Beeper sounds are Limbus Company's own audio.
+- The Tanglecleaver, Lævateinn, Great Magicked Beeper and Érlì sounds are Limbus Company's own audio.
 - Made by bigbootyteam.
