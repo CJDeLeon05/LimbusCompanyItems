@@ -109,7 +109,7 @@ namespace LimbusCompanyItems
         PhotonView view;
         HurtCollider[] hurts;
         int[] baseEnemy, basePlayer;
-        float[] baseEnemyForce, basePlayerForce;
+        float[] baseEnemyForce, basePlayerForce, basePhysForce;
         int mangs;                  // everyone: how many rings are lit
         bool spend;                 // host: a hit landed this frame; put the rings out once it's done
         float pressedAt = -9f;
@@ -141,11 +141,11 @@ namespace LimbusCompanyItems
             view = GetComponent<PhotonView>();
             hurts = GetComponentsInChildren<HurtCollider>(true);
             baseEnemy = new int[hurts.Length]; basePlayer = new int[hurts.Length];
-            baseEnemyForce = new float[hurts.Length]; basePlayerForce = new float[hurts.Length];
+            baseEnemyForce = new float[hurts.Length]; basePlayerForce = new float[hurts.Length]; basePhysForce = new float[hurts.Length];
             for (int i = 0; i < hurts.Length; i++)
             {
                 baseEnemy[i] = hurts[i].enemyDamage; basePlayer[i] = hurts[i].playerDamage;
-                baseEnemyForce[i] = hurts[i].enemyHitForce; basePlayerForce[i] = hurts[i].playerHitForce;
+                baseEnemyForce[i] = hurts[i].enemyHitForce; basePlayerForce[i] = hurts[i].playerHitForce; basePhysForce[i] = hurts[i].physHitForce;
                 var h = hurts[i];
                 h.onImpactEnemy?.AddListener(() => HitEnemy(h));
                 h.onImpactPlayer?.AddListener(() => HitPlayer(h));
@@ -273,6 +273,7 @@ namespace LimbusCompanyItems
                 if (basePlayer[i] > 0) hurts[i].playerDamage = basePlayer[i] + MangDamage * n;
                 hurts[i].enemyHitForce = baseEnemyForce[i] * (1f + MangKnockback * n);
                 hurts[i].playerHitForce = basePlayerForce[i] * (1f + MangKnockback * n);
+                hurts[i].physHitForce = basePhysForce[i] * (1f + MangKnockback * n);
             }
             for (int i = 0; i < rings.Length; i++) rings[i].gameObject.SetActive(i < n);
             if (glow) glow.intensity = n * 0.5f;                                     // a steady glow, brighter with each Mang
