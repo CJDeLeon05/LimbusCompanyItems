@@ -8,8 +8,8 @@ namespace LimbusCompanyItems
 {
     /// <summary>
     /// Lævateinn (Limbus Company): Matthias's sword of overwhelming heat, kept boxed in seals. A shop item built on REPO's
-    /// sword, so it swings and hits like it (for now). It runs on the sword's own battery: each time a full charge is used
-    /// up it unboxes to its next form and refills, instead of breaking. Form 1 is the sealed case in gold chains; at 1 -> 2
+    /// sword, so it swings and hits like it (for now). It runs on the sword's own battery: each time hits have spent a full
+    /// charge's worth in all, recharged in between or not, it unboxes to its next form and refills, instead of breaking. Form 1 is the sealed case in gold chains; at 1 -> 2
     /// the chains fly off and the case's top half starts glowing; at 2 -> 3 the outer case bursts off, leaving the trimmed
     /// casing round a glowing core; at 3 -> 4 that comes off too, leaving the bare red-hot blade. Only form 4 needs the
     /// charging station. Each form hits harder, glows brighter and lights its surroundings more. The pieces that fly off
@@ -48,12 +48,16 @@ namespace LimbusCompanyItems
         static Material dark, sheet, hot, gold;
         const string FormsKept = "limbusLaevForm";   // each sword's form, kept between levels in the run's own save (a new save starts clean)
 
-        static Dictionary<string, int> SavedForm()
+        const string UsedKept = "limbusLaevUsed";    // and the charge it has spent toward the next seal, in tenths of a percent
+
+        static Dictionary<string, int> SavedForm() => Kept(FormsKept);
+
+        static Dictionary<string, int> Kept(string name)
         {
             var st = StatsManager.instance;
             if (!st) return null;
-            if (!st.dictionaryOfDictionaries.ContainsKey(FormsKept)) st.dictionaryOfDictionaries.Add(FormsKept, new Dictionary<string, int>());
-            return st.dictionaryOfDictionaries[FormsKept];
+            if (!st.dictionaryOfDictionaries.ContainsKey(name)) st.dictionaryOfDictionaries.Add(name, new Dictionary<string, int>());
+            return st.dictionaryOfDictionaries[name];
         }
 
         Material hotMine;   // this sword's own copy of the glowing core, so two swords don't fight over one glow
@@ -228,6 +232,8 @@ namespace LimbusCompanyItems
                 sent = true;
                 var kept = SavedForm();
                 if (kept != null && kept.TryGetValue(attributes.instanceName, out int f) && f != form) Send(f, false);
+                var spent = Kept(UsedKept);
+                if (spent != null && spent.TryGetValue(attributes.instanceName, out int u)) used += u / 10f;
             }
             if (glow)
             {
@@ -238,11 +244,30 @@ namespace LimbusCompanyItems
             }
         }
 
-        /// <summary>Host: the charge ran out. Returns true when it unboxed (and refilled) instead of breaking.</summary>
+        float used;     // host: charge spent on hits since the last seal came off, in percent; recharging doesn't lower it
+
+        /// <summary>Host: a hit just cost it this much charge.</summary>
+        void Spend(float charge)
+        {
+            if (charge <= 0f || form >= 3) return;
+            used += charge;
+            KeepUsed();
+        }
+
+        void KeepUsed()
+        {
+            if (!sent) return;      // what an earlier level saved isn't read yet
+            var spent = Kept(UsedKept);
+            if (spent != null && attributes && !string.IsNullOrEmpty(attributes.instanceName)) spent[attributes.instanceName] = Mathf.RoundToInt(used * 10f);
+        }
+
+        /// <summary>Host: a full charge's worth is spent, or the bar is empty. Returns true when it unboxed (and refilled) instead of breaking.</summary>
         internal bool TryUnbox()
         {
             if (!IsHost || form >= 3) return false;
             if (battery) battery.SetBatteryLife(100);
+            used = Mathf.Max(0f, used - 100f);
+            KeepUsed();
             Send(form + 1, true);
             return true;
         }
@@ -315,7 +340,7 @@ namespace LimbusCompanyItems
             var h = hg.AddComponent<HurtCollider>();
             h.playerLogic = true; h.playerKill = false; h.playerDamage = 0; h.playerDamageCooldown = 1f;
             h.playerHitForce = Plugin.LaevKnock.Value; h.playerTumbleForce = Plugin.LaevKnock.Value; h.playerTumbleTime = 0.5f;
-            h.enemyLogic = true; h.enemyDamage = Plugin.LaevPieceDamage.Value; h.enemyKill = true; h.enemyStun = false; h.enemyDamageCooldown = 1f;
+            h.enemyLogic = true; h.enemyDamage = Plugin.LaevPieceDamage.Value; h.enemyKill = false; h.enemyStun = false; h.enemyDamageCooldown = 1f;
             h.enemyHitForce = Plugin.LaevKnock.Value * 0.5f;
             h.physLogic = false;
             h.hasTimer = true; h.timer = 1.5f; h.destroyOnTimerEnd = false;
@@ -351,18 +376,46 @@ namespace LimbusCompanyItems
             }
         }
 
-        /// <summary>Host: when the charge runs out, an unboxing form unboxes and refills instead of breaking.</summary>
-        [HarmonyPatch(typeof(ItemMelee), "BatteryCheckLogic")]
+        [HarmonyPatch]
         internal static class BatteryPatch
         {
-            static bool Prefix(ItemMelee __instance)
+            /// <summary>Host: once a full charge's worth is spent (or the bar is empty), an unboxing form unboxes and refills instead of breaking.</summary>
+            [HarmonyPatch(typeof(ItemMelee), "BatteryCheckLogic")]
+            [HarmonyPrefix]
+            static bool Check(ItemMelee __instance)
             {
                 if (!SemiFunc.IsMasterClientOrSingleplayer()) return true;
                 var l = __instance.GetComponent<Laevateinn>();
                 if (!l) return true;
                 var b = l.battery;
-                if (!b || b.batteryLife > 0f) return true;
+                if (!b || b.batteryLife > 0f && (l.form >= 3 || l.used < 99.95f)) return true;
                 return !l.TryUnbox();
+            }
+
+            // the two places a hit takes charge: count what each one took
+            [HarmonyPatch(typeof(ItemMelee), nameof(ItemMelee.EnemyOrPVPSwingHitRPC))]
+            [HarmonyPrefix]
+            static void BeforeEnemyHit(ItemMelee __instance, out float __state) => __state = Charge(__instance);
+
+            [HarmonyPatch(typeof(ItemMelee), nameof(ItemMelee.EnemyOrPVPSwingHitRPC))]
+            [HarmonyPostfix]
+            static void AfterEnemyHit(ItemMelee __instance, float __state) => Took(__instance, __state);
+
+            [HarmonyPatch(typeof(ItemMelee), nameof(ItemMelee.SwingHitRPC))]
+            [HarmonyPrefix]
+            static void BeforeHit(ItemMelee __instance, out float __state) => __state = Charge(__instance);
+
+            [HarmonyPatch(typeof(ItemMelee), nameof(ItemMelee.SwingHitRPC))]
+            [HarmonyPostfix]
+            static void AfterHit(ItemMelee __instance, float __state) => Took(__instance, __state);
+
+            static float Charge(ItemMelee m) => m.itemBattery ? Mathf.Max(0f, m.itemBattery.batteryLife) : 0f;
+
+            static void Took(ItemMelee m, float before)
+            {
+                if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
+                var l = m.GetComponent<Laevateinn>();
+                if (l) l.Spend(before - Charge(m));
             }
         }
     }
