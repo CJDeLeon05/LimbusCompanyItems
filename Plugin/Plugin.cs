@@ -17,7 +17,7 @@ namespace LimbusCompanyItems
     {
         public const string Guid = "bigbootyteam.limbuscompanyitems";
         public const string Name = "LimbusCompanyItems";
-        public const string Version = "0.2.1";   // keep in sync with manifest.json
+        public const string Version = "0.2.2";   // keep in sync with manifest.json
 
         internal static ManualLogSource Log;
 
@@ -206,6 +206,7 @@ namespace LimbusCompanyItems
             Patch(harmony, typeof(GoldenUrn.HaulPatch), "Golden Urn");
             Patch(harmony, typeof(Laevateinn.BatteryPatch), "Laevateinn");
             Patch(harmony, typeof(Prescript.Hooks), "Great Magicked Beeper");
+            Patch(harmony, typeof(ArenaItems), "The arena");
             gameObject.AddComponent<HostSettings>();
             Try("Pink Shoes", PinkShoes.BuildAndRegister);
             Try("Tanglecleaver", LeiHengSword.BuildAndRegister);

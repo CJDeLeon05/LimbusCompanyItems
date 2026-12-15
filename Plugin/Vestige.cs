@@ -107,7 +107,8 @@ namespace LimbusCompanyItems
             for (; t < Tiers.Length - 1; t++) { r -= Mathf.Max(0f, Plugin.VestigeWeight[t].Value); if (r < 0f) break; }
             int lo = Plugin.VestigeMin[t].Value, hi = Mathf.Max(lo, Plugin.VestigeMax[t].Value);
             float value = Mathf.Round(Random.Range(lo, hi + 1) / 10f) * 10f;
-            RoundDirector.instance.haulGoalMax += (int)value - (int)vo.dollarValueOriginal;
+            // Vanilla adds the chosen value once after valuable generation. Touching haulGoalMax here
+            // would release StartRound's wait before the rest of the loot has been counted.
             if (SemiFunc.IsMultiplayer()) view.RPC(nameof(VestigeTierRPC), RpcTarget.All, t, value);
             else VestigeTierRPC(t, value);
         }
