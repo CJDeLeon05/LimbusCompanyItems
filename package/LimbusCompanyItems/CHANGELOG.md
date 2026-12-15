@@ -1,8 +1,9 @@
-- **0.2.2**
+- **0.2.3**
     - Tanglecleaver, Lævateinn, Érlì and Caduceus now turn up in the arena after a team wipe.
-    - Fix very low quotas caused by Vestiges adjusting the loot total before the game finished counting valuables. Their chosen value is now counted once by the game.
     - Lævateinn breaks a seal for every full charge you use in total, even if it gets recharged in between.
     - Fix the pieces that fly off Lævateinn killing any monster they touch. They do 10 damage now.
+- **0.2.2**
+    - Fix very low quotas caused by Vestiges adjusting the loot total before the game finished counting valuables. Their chosen value is now counted once by the game.
 - **0.2.1**
     - Érlì is stronger and cheaper: each Mang adds 40 damage (was 20), and it costs 1.15× the baseball bat (was 1.75×). If you already have a config, change [Erli] Price yourself.
     - Érlì's Mangs are now used up by a hit on another player or on an object too, not only on monsters.
