@@ -110,7 +110,7 @@ namespace LimbusCompanyItems
                     Config.Reload();
                 }
             }
-            catch (System.Exception e) { Log.LogWarning("Couldn't bring the config's untouched numbers up to date: " + e.Message); }
+            catch (System.Exception ex) { Log.LogWarning("Couldn't bring the config's untouched numbers up to date: " + ex.Message); }
             const string p = "Haunted Shoes";
             PinkSpawns = Config.Bind(p, "SpawnsInLevels", true, "Levels can place them like any other valuable. Takes effect after a restart.");
             PinkValueMin = Config.Bind(p, "ValueMin", 1500, "Lowest value. Takes effect after a restart.");
