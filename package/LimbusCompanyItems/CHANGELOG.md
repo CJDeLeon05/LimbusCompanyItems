@@ -1,3 +1,6 @@
+- **0.2.4**
+    - Have You Become Strong?: each surgery takes 20 max health (was 10).
+    - Config: settings you never changed now follow the mod's new numbers. Ones you changed stay as you set them.
 - **0.2.3**
     - Tanglecleaver, Lævateinn, Érlì and Caduceus now turn up in the arena after a team wipe.
     - Lævateinn breaks a seal for every full charge you use in total, even if it gets recharged in between.

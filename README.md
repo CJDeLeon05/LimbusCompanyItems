@@ -39,7 +39,7 @@ Values and timings can be changed in the config. Everything works in multiplayer
 | Chance and Choice | SpawnsInLevels / ValueMin / ValueMax | true / 1000 / 2000 | Whether levels place it, and what it's worth before any spins. |
 | Great Magicked Beeper | SpawnsInLevels / ValueMin / ValueMax | true / 1000 / 2000 | Whether levels place it, and what it's worth before any prescripts. |
 | Have You Become Strong | SpawnsInLevels / ValueMin / ValueMax | true / 3000 / 5000 | Whether levels place it, and what it's worth. |
-| Have You Become Strong | HealthPerSurgery | 10 | Max health each surgery takes for +1 strength. Max health never goes below 10. |
+| Have You Become Strong | HealthPerSurgery | 20 | Max health each surgery takes for +1 strength. Max health never goes below 10. |
 | Caduceus | InShop / Price | true / 1.3 | Sell it in the shop, and its price compared with the whip's. |
 | Laevateinn | InShop / Price | true / 2 | Sell it in the shop, and its price compared with the normal sword's. |
 | Erli | InShop / Price | true / 1.15 | Sell it in the shop, and its price compared with the baseball bat's. |

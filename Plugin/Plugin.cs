@@ -17,7 +17,7 @@ namespace LimbusCompanyItems
     {
         public const string Guid = "bigbootyteam.limbuscompanyitems";
         public const string Name = "LimbusCompanyItems";
-        public const string Version = "0.2.3";   // keep in sync with manifest.json
+        public const string Version = "0.2.4";   // keep in sync with manifest.json
 
         internal static ManualLogSource Log;
 
@@ -101,6 +101,16 @@ namespace LimbusCompanyItems
             Log = Logger;
             // 0.1.0 called the shoes "Pink Shoes": carry that section's settings over the first time this version loads
             var oldShoes = OldSection("Pink Shoes", "Haunted Shoes");
+            // numbers the player never changed follow the mod's defaults (see ConfigUpdate)
+            try
+            {
+                if (System.IO.File.Exists(Config.ConfigFilePath))
+                {
+                    System.IO.File.WriteAllLines(Config.ConfigFilePath, ConfigUpdate.WithoutUntouched(System.IO.File.ReadAllLines(Config.ConfigFilePath)));
+                    Config.Reload();
+                }
+            }
+            catch (System.Exception e) { Log.LogWarning("Couldn't bring the config's untouched numbers up to date: " + e.Message); }
             const string p = "Haunted Shoes";
             PinkSpawns = Config.Bind(p, "SpawnsInLevels", true, "Levels can place them like any other valuable. Takes effect after a restart.");
             PinkValueMin = Config.Bind(p, "ValueMin", 1500, "Lowest value. Takes effect after a restart.");
@@ -166,7 +176,7 @@ namespace LimbusCompanyItems
             StallSpawns = Config.Bind(st, "SpawnsInLevels", true, "Levels can place it like any other tall valuable. Takes effect after a restart.");
             StallValueMin = Config.Bind(st, "ValueMin", 3000, "Lowest value. Takes effect after a restart.");
             StallValueMax = Config.Bind(st, "ValueMax", 5000, "Highest value. Takes effect after a restart.");
-            StallHealthCost = Config.Bind(st, "HealthPerSurgery", 10, "Max health each surgery takes, for +1 strength (max health never goes below 10).");
+            StallHealthCost = Config.Bind(st, "HealthPerSurgery", 20, "Max health each surgery takes, for +1 strength (max health never goes below 10).");
 
             const string rc = "Caduceus";
             CaduceusEnabled = Config.Bind(rc, "InShop", true, "Sell it in the shop. Takes effect after a restart; the host's setting decides.");
